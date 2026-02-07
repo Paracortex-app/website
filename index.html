@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paracortex | Thinking alongside you, not for you</title>
+  <meta name="description" content="Paracortex is a cognitive augmentation layer, an open source desktop app where AI thinks alongside you, not for you.">
+  <meta property="og:title" content="Paracortex">
+  <meta property="og:description" content="A cognitive augmentation layer. AI thinking alongside you, not for you.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://paracortex.app">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-deep: #060a13;
+      --bg-surface: #0a0f1c;
+      --purple-soft: #c084fc;
+      --purple-bright: #f0abfc;
+      --blue-soft: #60a5fa;
+      --blue-bright: #38bdf8;
+      --text-primary: #e2e8f0;
+      --text-muted: #94a3b8;
+      --text-dim: #475569;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* === Starfield background === */
+    .starfield {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: white;
+      animation: twinkle var(--duration) ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: var(--min-opacity); }
+      100% { opacity: var(--max-opacity); }
+    }
+
+    /* === Gradient orbs === */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .orb-purple {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.12), transparent 70%);
+      top: -100px; left: -150px;
+      animation: drift-purple 20s ease-in-out infinite alternate;
+    }
+
+    .orb-blue {
+      width: 450px; height: 450px;
+      background: radial-gradient(circle, rgba(96, 165, 250, 0.10), transparent 70%);
+      bottom: -100px; right: -100px;
+      animation: drift-blue 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift-purple {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(60px, 40px); }
+    }
+
+    @keyframes drift-blue {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(-50px, -30px); }
+    }
+
+    /* === Layout === */
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 0 24px;
+    }
+
+    /* === Hero === */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      text-align: center;
+      max-width: 720px;
+    }
+
+    .logo-mark {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 40px;
+      animation: fade-rise 1s ease-out both;
+    }
+
+    .logo-mark svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 6vw, 4.5rem);
+      font-weight: 300;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 20px;
+      animation: fade-rise 1s ease-out 0.15s both;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, var(--purple-bright), var(--blue-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-tagline {
+      font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+      font-weight: 300;
+      color: var(--text-muted);
+      margin-bottom: 48px;
+      line-height: 1.6;
+      animation: fade-rise 1s ease-out 0.3s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fade-rise 1s ease-out 0.45s both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.15), rgba(96, 165, 250, 0.15));
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      color: var(--text-primary);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.25), rgba(96, 165, 250, 0.25));
+      border-color: rgba(192, 132, 252, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(192, 132, 252, 0.15);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.15);
+      color: var(--text-primary);
+      transform: translateY(-2px);
+    }
+
+    .btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-family: 'DM Mono', monospace;
+      animation: fade-rise 1s ease-out 0.7s both;
+    }
+
+    .scroll-hint .arrow {
+      width: 1px;
+      height: 24px;
+      background: linear-gradient(to bottom, var(--text-dim), transparent);
+      animation: scroll-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scroll-pulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 0.8; transform: scaleY(1.3); }
+    }
+
+    /* === Sections === */
+    .section {
+      width: 100%;
+      max-width: 800px;
+      padding: 120px 0;
+    }
+
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--purple-soft);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fade-rise 0.8s ease-out both;
+      animation-play-state: paused;
+    }
+
+    .section-label.visible { animation-play-state: running; }
+
+    .section-heading {
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      margin-bottom: 32px;
+      opacity: 0;
+      animation: fade-rise 0.8s ease-out 0.1s both;
+      animation-play-state: paused;
+    }
+
+    .section-heading.visible { animation-play-state: running; }
+
+    .section-text {
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.8;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fade-rise 0.8s ease-out 0.2s both;
+      animation-play-state: paused;
+    }
+
+    .section-text.visible { animation-play-state: running; }
+
+    /* === Philosophy cards === */
+    .philosophy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+      margin-top: 48px;
+      border-radius: 16px;
+      overflow: hidden;
+      opacity: 0;
+      animation: fade-rise 0.8s ease-out 0.3s both;
+      animation-play-state: paused;
+    }
+
+    .philosophy-grid.visible { animation-play-state: running; }
+
+    .phil-card {
+      background: rgba(255, 255, 255, 0.02);
+      padding: 36px 28px;
+      transition: background 0.3s ease;
+    }
+
+    .phil-card:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .phil-card .phil-icon {
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+      display: block;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      font-family: 'DM Mono', monospace;
+      font-weight: 400;
+      font-size: 0.85rem;
+    }
+
+    .phil-card:nth-child(1) .phil-icon { background: rgba(192, 132, 252, 0.1); color: var(--purple-soft); }
+    .phil-card:nth-child(2) .phil-icon { background: rgba(96, 165, 250, 0.1); color: var(--blue-soft); }
+    .phil-card:nth-child(3) .phil-icon { background: rgba(56, 189, 248, 0.1); color: var(--blue-bright); }
+    .phil-card:nth-child(4) .phil-icon { background: rgba(240, 171, 252, 0.1); color: var(--purple-bright); }
+
+    .phil-card h3 {
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+
+    .phil-card p {
+      font-size: 0.88rem;
+      font-weight: 300;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* === Status === */
+    .status-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 100px;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 48px;
+      opacity: 0;
+      animation: fade-rise 0.8s ease-out 0.3s both;
+      animation-play-state: paused;
+    }
+
+    .status-bar.visible { animation-play-state: running; }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.4);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* === Footer === */
+    .footer {
+      width: 100%;
+      max-width: 800px;
+      padding: 60px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-left {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+    }
+
+    .footer-links a {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--text-muted); }
+
+    /* === Inline links === */
+    .inline-link {
+      color: var(--purple-soft);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(192, 132, 252, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .inline-link:hover {
+      color: var(--purple-bright);
+      border-bottom-color: var(--purple-bright);
+    }
+
+    /* === Animations === */
+    @keyframes fade-rise {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === Responsive === */
+    @media (max-width: 640px) {
+      .philosophy-grid { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; width: 100%; }
+      .btn { justify-content: center; }
+      .footer { flex-direction: column; align-items: flex-start; }
+      .section { padding: 80px 0; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background effects -->
+  <div class="starfield" id="starfield"></div>
+  <div class="orb orb-purple"></div>
+  <div class="orb orb-blue"></div>
+
+  <div class="page">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="logo-mark">
+        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="human" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#f0abfc"/>
+              <stop offset="50%" style="stop-color:#c084fc"/>
+              <stop offset="100%" style="stop-color:#818cf8"/>
+            </linearGradient>
+            <linearGradient id="ai" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" style="stop-color:#38bdf8"/>
+              <stop offset="50%" style="stop-color:#60a5fa"/>
+              <stop offset="100%" style="stop-color:#818cf8"/>
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="6" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glow-sm">
+              <feGaussianBlur stdDeviation="4" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path d="M 150 50 C 115 105, 120 155, 215 200 C 120 245, 115 295, 150 350" fill="none" stroke="url(#human)" stroke-width="6" stroke-linecap="round" filter="url(#glow)" opacity="0.9"/>
+          <path d="M 250 50 C 285 105, 280 155, 185 200 C 280 245, 285 295, 250 350" fill="none" stroke="url(#ai)" stroke-width="6" stroke-linecap="round" filter="url(#glow)" opacity="0.9"/>
+          <circle cx="200" cy="120" r="16" fill="none" stroke="#c084fc" stroke-width="2" filter="url(#glow-sm)" opacity="0.7"/>
+          <circle cx="200" cy="120" r="6" fill="#e2e8f0" opacity="0.95"/>
+          <circle cx="200" cy="280" r="16" fill="none" stroke="#60a5fa" stroke-width="2" filter="url(#glow-sm)" opacity="0.7"/>
+          <circle cx="200" cy="280" r="6" fill="#e2e8f0" opacity="0.95"/>
+          <circle cx="150" cy="50" r="4" fill="#f0abfc" filter="url(#glow)" opacity="0.8"/>
+          <circle cx="250" cy="50" r="4" fill="#38bdf8" filter="url(#glow)" opacity="0.8"/>
+          <circle cx="150" cy="350" r="4" fill="#818cf8" filter="url(#glow)" opacity="0.8"/>
+          <circle cx="250" cy="350" r="4" fill="#818cf8" filter="url(#glow)" opacity="0.8"/>
+        </svg>
+      </div>
+
+      <h1 class="hero-title"><span>Paracortex</span></h1>
+      <p class="hero-tagline">Cognitive augmentation layer.<br>AI thinking alongside you, not for you.</p>
+
+      <div class="hero-actions">
+        <a href="https://github.com/paracortex-app" class="btn btn-primary" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+          View on GitHub
+        </a>
+        <a href="mailto:contact@paracortex.app" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 4l-10 8L2 4"/></svg>
+          Get in touch
+        </a>
+      </div>
+
+      <div class="scroll-hint">
+        <span>Learn more</span>
+        <div class="arrow"></div>
+      </div>
+    </section>
+
+    <!-- What is Paracortex -->
+    <section class="section" id="about">
+      <div class="section-label anim">What is Paracortex</div>
+      <h2 class="section-heading anim">Most AI tools do things <em>for</em> you.<br>We think the real value is thinking <em>with</em> you.</h2>
+      <p class="section-text anim">
+        Paracortex is an open source cognitive augmentation layer. A desktop application that sits alongside your workflow, not in front of it. It doesn't replace your thinking. It extends it.
+      </p>
+      <p class="section-text anim">
+        Where other tools optimize for automation and delegation, Paracortex optimizes for understanding. The goal isn't to hand off work to AI, but to build a system where human insight and AI capability amplify each other continuously.
+      </p>
+      <p class="section-text anim">
+        Built on the <a href="https://github.com/RobIW-dev/aist-protocol" target="_blank" rel="noopener" class="inline-link">AIST Protocol</a> for lossless knowledge transfer between sessions, so nothing gets lost when context resets.
+      </p>
+      <div class="status-bar anim">
+        <span class="status-dot"></span>
+        In active development · open source from day one
+      </div>
+    </section>
+
+    <!-- Philosophy -->
+    <section class="section">
+      <div class="section-label anim">Philosophy</div>
+      <h2 class="section-heading anim">Two minds, one direction</h2>
+      <p class="section-text anim">
+        The name comes from the paracortex, the region alongside the cortex where raw information is processed into understanding. That's what this is.
+      </p>
+
+      <div class="philosophy-grid anim">
+        <div class="phil-card">
+          <span class="phil-icon">||</span>
+          <h3>Alongside, not instead</h3>
+          <p>AI runs parallel to your thinking. You stay in the loop, not because you have to, but because that's where the best ideas emerge.</p>
+        </div>
+        <div class="phil-card">
+          <span class="phil-icon">&lt;&gt;</span>
+          <h3>Dialogue over delegation</h3>
+          <p>The most valuable output isn't the artifacts; it's the understanding. Paracortex prioritizes the exchange between human and AI over pure execution speed.</p>
+        </div>
+        <div class="phil-card">
+          <span class="phil-icon">[]</span>
+          <h3>Context that persists</h3>
+          <p>Your cognitive state · every idea, decision and pattern · survives across sessions. The system remembers so you can think forward, not backward.</p>
+        </div>
+        <div class="phil-card">
+          <span class="phil-icon">{}</span>
+          <h3>Open by default</h3>
+          <p>Open source, extensible, yours to shape. No vendor lock-in, no black boxes, no subscription gates between you and your own thinking tools.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-left">&copy; 2026 Paracortex</div>
+      <div class="footer-links">
+        <a href="https://github.com/paracortex-app" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:contact@paracortex.app">Contact</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Generate starfield
+    const starfield = document.getElementById('starfield');
+    const starCount = 80;
+    for (let i = 0; i < starCount; i++) {
+      const star = document.createElement('div');
+      star.className = 'star';
+      const size = Math.random() * 2 + 0.5;
+      star.style.width = size + 'px';
+      star.style.height = size + 'px';
+      star.style.left = Math.random() * 100 + '%';
+      star.style.top = Math.random() * 100 + '%';
+      star.style.setProperty('--duration', (Math.random() * 4 + 2) + 's');
+      star.style.setProperty('--min-opacity', (Math.random() * 0.1 + 0.05).toString());
+      star.style.setProperty('--max-opacity', (Math.random() * 0.3 + 0.15).toString());
+      star.style.animationDelay = Math.random() * 4 + 's';
+      starfield.appendChild(star);
+    }
+
+    // Scroll-triggered animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.anim').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
