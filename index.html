@@ -420,6 +420,35 @@
       border-bottom-color: var(--purple-bright);
     }
 
+    /* === App preview === */
+    .preview-card {
+      margin: 48px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.02);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      animation: fade-rise 0.8s ease-out 0.3s both;
+      animation-play-state: paused;
+    }
+
+    .preview-card.visible { animation-play-state: running; }
+
+    .preview-img {
+      width: 100%;
+      display: block;
+    }
+
+    .preview-caption {
+      padding: 12px 0;
+      text-align: center;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      letter-spacing: 0.05em;
+    }
+
     /* === Animations === */
     @keyframes fade-rise {
       0% { opacity: 0; transform: translateY(20px); }
@@ -513,6 +542,12 @@
       <p class="section-text anim">
         Built on the <a href="https://github.com/RobIW-dev/aist-protocol" target="_blank" rel="noopener" class="inline-link">AIST Protocol</a> for lossless knowledge transfer between sessions, so nothing gets lost when context resets.
       </p>
+
+      <div class="preview-card anim">
+        <img src="preview.png" alt="Paracortex early development preview" class="preview-img">
+        <p class="preview-caption">Early development preview</p>
+      </div>
+
       <div class="status-bar anim">
         <span class="status-dot"></span>
         In active development · open source from day one
